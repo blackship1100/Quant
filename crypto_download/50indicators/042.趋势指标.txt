@@ -1,0 +1,38 @@
+//@version=5
+indicator('042.趋势指标', overlay=true, timeframe = "D")
+ema_fast_input = input(defval = 30, title = "EMA Fast")
+ema_slow_input = input(defval = 60, title = "EMA Slow")
+atr_length_input = input(defval = 60, title = "ATR Length")
+atr_margin_input = input(defval = 0.3, title = "ATR Margin")
+ema_cross_input = input(defval = 20, title = "EMA Cross")
+sma_cross_input = input(defval = 140, title = "SMA Cross")
+ema_fast = ta.ema(close, ema_fast_input)
+ema_slow = ta.ema(close, ema_slow_input)
+ema_diff = ema_fast - ema_slow
+ema_bull = ema_diff > atr_margin_input * ta.atr(atr_length_input)
+ema_bear = ema_diff < -atr_margin_input * ta.atr(atr_length_input)
+ema_cross = ta.ema(close, ema_cross_input)
+sma_cross = ta.sma(close, sma_cross_input)
+ema_cross_bull = ema_cross > sma_cross
+ema_cross_bear = ema_cross < sma_cross
+var is_long = false
+buy_bull = ema_bull and ema_cross_bull
+sell_bear = ema_bear and ema_cross_bear
+is_buy = not is_long and buy_bull
+is_sell = is_long and sell_bear 
+is_long := is_buy ? true : is_sell ? false : is_long
+plotshape(is_buy, text='Bull', title="Bull", color=color.new(color.green, 0), textcolor=color.new(color.white, 0), style=shape.labelup, size=size.normal, location=location.belowbar)
+plotshape(is_sell, text='Bear', title="Bear", color=color.new(color.red, 0), textcolor=color.new(color.white, 0), style=shape.labeldown, size=size.normal, location=location.abovebar)
+clr_bull = color.new(color(#00FF00), 0)
+clr_bull_fill = color.new(color(#00FF00), 50)
+clr_bear = color.new(color(#FF0000), 0)
+clr_bear_fill = color.new(color(#FF0000), 50)
+clr_neutral = color.new(color(#FFFFFF), 0)
+clr_neutral_fill = color.new(color(#FFFFFF), 50)
+iff_1 = ema_bear ? clr_bear : clr_neutral
+ema_fast_plot = plot(ema_fast, title="Plot", linewidth=2, color=ema_bull ? clr_bull : iff_1)
+iff_2 = ema_bear ? clr_bear : clr_neutral
+ema_slow_plot = plot(ema_slow, title="Plot", linewidth=2, color=ema_bull ? clr_bull : iff_2)
+iff_3 = ema_bear ? clr_bear_fill : clr_neutral_fill
+fill(ema_fast_plot, ema_slow_plot, title = "Fill", color=ema_bull ? clr_bull_fill : iff_3)
+plot(sma_cross, title="SMA", color=color.white, linewidth=2)

@@ -1,0 +1,27 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="011.双CCI指标", shorttitle="011.双CCI指标")
+length1 = input(55, minval=1,title="快线")
+length2 = input(144, minval=1,title="慢线")
+showhightlight = input(title="高亮区域",type=input.bool, defval=true)
+showhightrend = input(title="使用趋势过滤",type=input.bool, defval=false)
+length3 = input(144, minval=1,title="趋势快线")
+length4 = input(233, minval=1,title="趋势慢线")
+showcross = input(title="金死叉",type=input.bool, defval=false)
+src = input(close, title="Source")
+ma1 = sma(src, length1)
+ma2 = sma(src, length2)
+ma3 = ema(src, length3)
+ma4 = ema(src, length4)
+cci1 = (src - ma1) / (0.015 * dev(src, length1))
+cci2 = (src - ma2) / (0.015 * dev(src, length2))
+cci1l = plot(cci1, color=#2194f3,title="快线")
+cci2l = plot(cci2, color=#e91c64,title="慢线")
+fill(cci1l, cci2l, title="Highlight", color= (cci1 > cci2+100 and cci1>120 and (showhightrend ? ma3<ma4 : true) and showhightlight ? #e91c64 : (cci1 < cci2-100 and cci1<-120 and (showhightrend ? ma3>ma4 : true) and showhightlight? #2194f3 : color.new(color.white, 100))), transp=50)
+
+obLevel = hline(100, title="100", color=color.gray, linestyle=hline.style_dotted)
+osLevel = hline(-100, title="-100", color=color.gray, linestyle=hline.style_dotted)
+fill(obLevel, osLevel, title="Background", color=color.yellow, transp=95)
+
+plot(crossunder(cci1, cci2) and showcross ? cci1 : na, color=color.red, style = plot.style_circles, linewidth = 4, transp = 0, title="死叉")
+plot(crossover(cci1, cci2) and showcross ? cci1 : na, color=color.green, style = plot.style_circles, linewidth = 4, transp = 0, title="金叉")

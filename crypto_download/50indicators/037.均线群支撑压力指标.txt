@@ -1,0 +1,153 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+study(title="037.均线群支撑压力指标", overlay=true)
+
+col_blue = color.blue
+col_pink = #f5497a
+col_gray = color.gray
+cloud_col_pink = color.new(#e91e63, 95)
+cloud_col_blue = color.new(color.blue, 95)
+
+//-----------------MA start------------------------------------
+showMA = input(title="开启均线群", defval=true)
+source = close
+smoothing = input(title="均线类型", defval="SMA", options=["RMA", "SMA", "EMA", "WMA", "ALMA"])
+transp = input(title="透明度", type=input.integer,defval=75,minval=1, maxval=100)
+gradient = input(title="开启渐变", defval=true)
+
+ma_function(source, length) =>
+    if smoothing == "RMA"
+        rma(source, length)
+    else
+        if smoothing == "SMA"
+            sma(source, length)
+        else
+            if smoothing == "EMA"
+                ema(source, length)
+            else
+                if smoothing == "ALMA"
+                    alma(source, length, 0.85, 6)
+                else
+                    wma(source, length)
+
+increment = 9
+start = 9
+
+ma_1  = ma_function(source, round(start + increment * (1-1)))
+ma_2  = ma_function(source, round(start + increment * (2-1)))
+ma_3  = ma_function(source, round(start + increment * (3-1)))
+ma_4  = ma_function(source, round(start + increment * (4-1)))
+ma_5  = ma_function(source, round(start + increment * (5-1)))
+ma_6  = ma_function(source, round(start + increment * (6-1)))
+ma_7  = ma_function(source, round(start + increment * (7-1)))
+ma_8  = ma_function(source, round(start + increment * (8-1)))
+ma_9  = ma_function(source, round(start + increment * (9-1)))
+ma_10  = ma_function(source, round(start + increment * (10-1)))
+ma_11  = ma_function(source, round(start + increment * (11-1)))
+ma_12  = ma_function(source, round(start + increment * (12-1)))
+ma_13 = ma_function(source, round(start + increment * (13-1)))
+ma_14 = ma_function(source, round(start + increment * (14-1)))
+ma_15 = ma_function(source, round(start + increment * (15-1)))
+ma_16 = ma_function(source, round(start + increment * (16-1)))
+ma_17 = ma_function(source, round(start + increment * (17-1)))
+ma_18 = ma_function(source, round(start + increment * (18-1)))
+ma_19 = ma_function(source, round(start + increment * (19-1)))
+ma_20 = ma_function(source, round(start + increment * (20-1)))
+ma_21 = ma_function(source, round(start + increment * (21-1)))
+ma_22 = ma_function(source, round(start + increment * (22-1)))
+ma_23 = ma_function(source, round(start + increment * (23-1)))
+ma_24 = ma_function(source, round(start + increment * (24-1)))
+ma_25 = ma_function(source, round(start + increment * (25-1)))
+ma_26 = ma_function(source, round(start + increment * (26-1)))
+ma_27 = ma_function(source, round(start + increment * (27-1)))
+ma_28 = ma_function(source, round(start + increment * (28-1)))
+ma_29 = ma_function(source, round(start + increment * (29-1)))
+ma_30 = ma_function(source, round(start + increment * (30-1)))
+
+ebullish    = ma_3 > ma_9 and ma_9 > ma_27
+ebearish    = ma_3 < ma_9 and ma_9 < ma_27
+ecolor = ebullish ? col_blue : ebearish ? col_pink : col_gray
+
+ma1_color = #2196f3
+ma2_color = #2490e6
+ma3_color = #278ad9
+ma4_color = #2985cf
+ma5_color = #2c7fc2
+ma6_color = #2e7ab8
+ma7_color = #3174ab
+ma8_color = #346d9e
+ma9_color = #366894
+ma10_color = #38638a
+ma11_color = #3a5d7d
+ma12_color = #3c5874
+ma13_color = #3e536a
+ma14_color = #404e61
+ma15_color = #424957
+ma16_color = #434651
+ma17_color = #4a4452
+ma18_color = #544253
+ma19_color = #5e3f54
+ma20_color = #6c3c56
+ma21_color = #763957
+ma22_color = #803658
+ma23_color = #8d3359
+ma24_color = #9a305b
+ma25_color = #ab2c5d
+ma26_color = #b8295e
+ma27_color = #c52660
+ma28_color = #d22361
+ma29_color = #df2062
+ma30_color = #e91e63
+
+plot(showMA ? ma_1 : na, color=gradient ? ma1_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_2 : na, color=gradient ? ma2_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_3 : na, color=gradient ? ma3_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_4 : na, color=gradient ? ma4_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_5 : na, color=gradient ? ma5_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_6 : na, color=gradient ? ma6_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_7 : na, color=gradient ? ma7_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_8 : na, color=gradient ? ma8_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_9 : na, color=gradient ? ma9_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_10 : na, color=gradient ? ma10_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_11 : na, color=gradient ? ma11_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_12 : na, color=gradient ? ma12_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_13 : na, color=gradient ? ma13_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_14 : na, color=gradient ? ma14_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_15 : na, color=gradient ? ma15_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_16 : na, color=gradient ? ma16_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_17 : na, color=gradient ? ma17_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_18 : na, color=gradient ? ma18_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_19 : na, color=gradient ? ma19_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_20 : na, color=gradient ? ma20_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_21 : na, color=gradient ? ma21_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_22 : na, color=gradient ? ma22_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_23 : na, color=gradient ? ma23_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_24 : na, color=gradient ? ma24_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_25 : na, color=gradient ? ma25_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_26 : na, color=gradient ? ma26_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_27 : na, color=gradient ? ma27_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_28 : na, color=gradient ? ma28_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_29 : na, color=gradient ? ma29_color : ecolor, transp=transp, editable=false)
+plot(showMA ? ma_30 : na, color=gradient ? ma30_color : ecolor, transp=transp, editable=false)
+//-----------------MA end------------------------------------
+//-----------------Resistance, Support------------------------------------
+showRS   = input(title="开启支撑压力", defval=true)
+lengthRS = input(title="支撑压力周期", defval=20)
+wick = input(title="使用影线绘制", defval=true)
+
+highRS   = valuewhen(high >= highest(high, lengthRS), high, 0)
+lowRS    = valuewhen(low <= lowest(low, lengthRS), low, 0)
+
+bodyR = close > open ? close : open
+bodyS = close < open ? close : open
+
+closeR   = valuewhen(bodyR >= highest(bodyR, lengthRS), bodyR, 0)
+closeS   = valuewhen(bodyS <= lowest(bodyS, lengthRS), bodyS, 0)
+
+r = wick ? highRS : closeR
+s = wick ? lowRS : closeS
+
+R = plot(title="R", series=showRS and r ? r : na, color=r != r[1] ? na : col_blue, linewidth=1, transp=75)
+S = plot(title="S", series=showRS and s ? s : na, color=s != s[1] ? na : col_pink, linewidth=1, transp=75)
+//-----------------Resistance, Support------------------------------------

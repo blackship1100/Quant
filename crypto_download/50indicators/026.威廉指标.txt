@@ -1,0 +1,24 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=5
+indicator('026.威廉指标', format=format.price, precision=2, timeframe='')
+
+length = input(title='Length', defval=14)
+src = input(close, 'Source')
+
+_pr(length) =>
+    max = ta.highest(length)
+    min = ta.lowest(length)
+    100 * (src - max) / (max - min)
+
+percentR = _pr(length)
+
+obPlot = hline(-20, title='Upper Band', color=#606060)
+hline(-50, title='Middle Level', linestyle=hline.style_dotted, color=color.red)
+osPlot = hline(-80, title='Lower Band', color=#606060)
+fill(obPlot, osPlot, title='Background', color=color.new(#9915ff, 90))
+
+plot(percentR, title='%R', color=color.new(#3A6CA8, 0))
+
+plotshape(percentR[1] > -20 and percentR < -20 ? percentR : na, style=shape.triangledown, color=color.new(color.red, 0), location=location.top, title='卖点')
+plotshape(percentR[1] < -80 and percentR > -80 ? percentR : na, style=shape.triangleup, color=color.new(color.green, 0), location=location.bottom, title='买点')
+

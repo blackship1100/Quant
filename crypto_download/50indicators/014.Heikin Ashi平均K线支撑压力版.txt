@@ -1,0 +1,46 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+study(title="014.Heikin Ashi平均K线支撑压力版", overlay=true)
+
+col_green = #26a69a
+col_red = #ef5350
+
+ema_length = input(title="EMA周期", type=input.integer, defval=144)
+wick_size = input(title="引线长度", type=input.integer, defval=12)
+wick_size_range = input(title="上下引线容差", type=input.integer, defval=5)
+
+ha_t = heikinashi(syminfo.tickerid)
+ha_open = security(ha_t, timeframe.period, open)
+ha_close = security(ha_t, timeframe.period, close)
+ha_high = security(ha_t, timeframe.period, high)
+ha_low = security(ha_t, timeframe.period, low)
+
+ema = ema(ha_close, ema_length)
+plot(ema, color=color.white, linewidth=3)
+
+bar_color = ha_close>ha_open ? col_green : col_red
+plotshape(ha_close, style=shape.square, location = location.bottom, color=bar_color)
+
+body_size = abs(ha_close-ha_open)
+wick_bot = min(ha_close,ha_open)-ha_low
+wick_top = ha_high - max(ha_close,ha_open)
+
+show_buy = if (body_size*wick_size < wick_bot and body_size*wick_size< wick_top and ha_close > ema and ha_close[1]<ha_open[1] and abs(wick_top-wick_bot)<body_size*wick_size_range)
+    true
+else
+    false
+show_sell = if (body_size*wick_size < wick_bot and body_size*wick_size< wick_top and ha_close < ema and ha_close[1]>ha_open[1] and abs(wick_top-wick_bot)<body_size*wick_size_range)
+    true
+else
+    false
+
+
+plotshape(show_buy, text='B', style=shape.labelup, location=location.belowbar, color=col_green, textcolor=color.white)
+plotshape(show_sell, text='S', style=shape.labeldown, location=location.abovebar, color=col_red, textcolor=color.white)
+
+lengthRS = input(title="支撑压力线周期", defval=12)
+highRS   = valuewhen(high >= highest(high, lengthRS), high, 0)
+lowRS    = valuewhen(low <= lowest(low, lengthRS), low, 0)
+plot(highRS ? highRS : na, color=col_red, linewidth=1,title="阻力", style=plot.style_circles)
+plot(lowRS ? lowRS : na, color=col_green, linewidth=1,title="支撑", style=plot.style_circles)

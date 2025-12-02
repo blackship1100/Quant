@@ -1,0 +1,87 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="002.成交量柱状图", max_bars_back=800, format=format.volume)
+
+// Inputs
+length          = 610
+slength         = 610
+thresholdExtraHigh  = 4
+thresholdHigh       = 2.5
+thresholdMedium     = 1
+thresholdNormal     = -0.5
+
+// Colors
+chm1 = #ff1100 // extra high red
+chm2 = #ff9200 // high orange
+chm3 = #ffe500 // medium yellow
+chm4 = #42a5f5 // normal
+chm5 = #bbdefb // low
+
+// heatmap colors
+chmthresholdExtraHigh = chm1
+chmthresholdHigh      = chm2
+chmthresholdMedium    = chm3
+chmthresholdNormal    = chm4
+chmthresholdLow       = chm5
+
+// threshold colors
+cthresholdExtraHighUp = chmthresholdExtraHigh
+cthresholdHighUp      = chmthresholdHigh
+cthresholdMediumUp    = chmthresholdMedium
+cthresholdNormalUp    = chmthresholdNormal 
+cthresholdLowUp       = chmthresholdLow 
+cthresholdExtraHighDn = chmthresholdExtraHigh 
+cthresholdHighDn      = chmthresholdHigh 
+cthresholdMediumDn    = chmthresholdMedium 
+cthresholdNormalDn    = chmthresholdNormal 
+cthresholdLowDn       = chmthresholdLow 
+
+//------------------------------------------------------------------------------
+// Calcs
+
+length := length > bar_index + 1 ? bar_index + 1 : length
+slength := slength > bar_index + 1 ? bar_index + 1 : slength
+
+
+pstdev(Series, Period) =>
+    mean = sum(Series, Period) / Period
+    summation = 0.0
+    for i=0 to Period-1
+        sampleMinusMean = nz(Series[i]) - mean
+        summation := summation + sampleMinusMean * sampleMinusMean
+    return = sqrt(summation / Period)
+
+
+mean    = sma(volume, length)
+std     = pstdev(volume, slength)
+stdbar  = (volume - mean) / std
+dir     = close > open
+v       = volume
+mosc    = mean
+
+bcolor = stdbar > thresholdExtraHigh ? dir ? cthresholdExtraHighUp : cthresholdExtraHighDn :
+  stdbar > thresholdHigh  ? dir ? cthresholdHighUp : cthresholdHighDn :
+  stdbar > thresholdMedium ? dir ? cthresholdMediumUp : cthresholdMediumDn :
+  stdbar > thresholdNormal ? dir ? cthresholdNormalUp : cthresholdNormalDn :
+  dir ? cthresholdLowUp : cthresholdLowDn
+
+tst = highest(v, min(300, bar_index+1)) * 9999
+ts0 = 0
+ts1 = std * thresholdExtraHigh + mosc
+ts2 = std * thresholdHigh + mosc
+ts3 = std * thresholdMedium + mosc
+ts4 = std * thresholdNormal + mosc
+
+// hidden heatmap lines to fill
+pt = plot(tst, color=na, display=display.none, editable=false)
+p0 = plot(ts0, color=na, display=display.none, editable=false)
+p1 = plot(ts1, color=na, display=display.none, editable=false)
+p2 = plot(ts2, color=na, display=display.none, editable=false)
+p3 = plot(ts3, color=na, display=display.none, editable=false)
+p4 = plot(ts4, color=na, display=display.none, editable=false)
+
+// heatmap fills
+
+
+// volume
+plot(v, color=bcolor, style=plot.style_histogram, linewidth=2, title='颜色')

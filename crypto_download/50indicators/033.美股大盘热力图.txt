@@ -1,0 +1,109 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="033.美股大盘热力图")
+index = input(title="Index", defval="S&P 500", options=["S&P 500", "Nasdaq 100", "Russell 2000", "Dow Jones 30", "All"])
+ma = input(title="MA", defval=200, options=[20, 50, 100, 200])
+
+symbol = if index == "Nasdaq 100"
+    if ma == 20
+        "NDTW"
+    else if ma == 50
+        "NDFI"
+    else if ma == 100
+        "NDOH"
+    else
+        "NDTH"
+else if index == "S&P 500"
+    if ma == 20
+        "S5TW"
+    else if ma == 50
+        "S5FI"
+    else if ma == 100
+        "S5OH"
+    else
+        "S5TH"
+else if index == "Russell 2000"
+    if ma == 20
+        "R2TW"
+    else if ma == 50
+        "R2FI"
+    else if ma == 100
+        "R2OH"
+    else
+        "R2TH"
+else if index == "Dow Jones 30"
+    if ma == 20
+        "DITW"
+    else if ma == 50
+        "DIFI"
+    else if ma == 100
+        "DIOH"
+    else
+        "DITH"
+else
+    if ma == 20
+        "MMTW"
+    else if ma == 50
+        "MMFI"
+    else if ma == 100
+        "MMOH"
+    else
+        "MMTH"
+        
+index_percentage=security(symbol,"D",close)
+
+plot_index = index_percentage/5
+
+get_color(number) =>
+    if number <= 1
+        #ff033e
+    else if number <= 2 and number > 1
+        #ff1d38
+    else if number <= 3 and number > 2
+        #ff3632
+    else if number <= 4 and number > 3
+        #ff452e
+    else if number <= 5 and number > 4
+        #ff542a
+    else if number <= 6 and number > 5
+        #ff6626
+    else if number <= 7 and number > 6
+        #ff7721
+    else if number <= 8 and number > 7
+        #ff851e
+    else if number <= 9 and number > 8
+        #ffa516
+    else if number <= 10 and number > 9
+        #ffd20b
+    else if number <= 11 and number > 10
+        #ffff00
+    else if number <= 12 and number > 11
+        #e1ec1f
+    else if number <= 13 and number > 12
+        #c2d93d
+    else if number <= 14 and number > 13
+        #b7d248
+    else if number <= 15 and number > 14
+        #8ab775
+    else if number <= 16 and number > 15
+        #7eb081
+    else if number <= 17 and number > 16
+        #619e9e
+    else if number <= 18 and number > 17
+        #5295ad
+    else if number <= 19 and number > 18
+        #2e7fd1
+    else if number > 19
+        #0063ff
+    else
+        #ffffff
+
+plot_color = get_color(plot_index)
+
+bgcolor(plot_color, transp=0, editable=false)
+hline(50, title="50%", color=color.white, linewidth=2, linestyle=hline.style_dotted)
+plot(index_percentage, color=index_percentage>=80 ? #0d47a1 : index_percentage<=20 ? #b71c1c : color.black, linewidth=2)
+index_percentage_top = plot(index_percentage >=80 ? index_percentage : na, transp=100, editable=false)
+index_percentage_bot = plot(index_percentage <=20 ? index_percentage : na, transp=100, editable=false)
+fill(index_percentage_top, plot(80, transp=100,editable=false), color=#0d47a1,transp=50)
+fill(index_percentage_bot, plot(20, transp=100,editable=false), color=#b71c1c,transp=20)

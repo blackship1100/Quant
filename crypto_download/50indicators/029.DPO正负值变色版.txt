@@ -1,0 +1,27 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="029.DPO正负值变色版",format=format.price, precision=2)
+period_ = input(21, title="Period", minval=1)
+show_ma = input(title="Enable MA", type=input.bool, defval=true)
+
+barsback = period_/2 + 1
+ma = sma(close, period_)
+dpo = close - ma[barsback]
+ma_dpo = sma(dpo, barsback)
+
+colour = if dpo > 0
+    if dpo > ma_dpo
+        #13A6A7
+    else
+        #95CF68
+else if dpo < 0
+    if dpo < ma_dpo
+        #EC6943
+    else
+        #E1CF54
+else
+    color.gray
+    
+plot(dpo, title="DPO", color=colour, linewidth=2, style=plot.style_histogram)
+hline(0, title="Zero", color=color.gray, linestyle=hline.style_dotted)
+plot(show_ma ? ma_dpo : na, title="MADPO", color=color.white, linewidth=1)

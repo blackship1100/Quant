@@ -1,0 +1,55 @@
+
+//@version=5
+indicator("048.Momentum指标", shorttitle="048.Momentum指标", overlay=false)
+
+//Inputs
+source = input.source(close, title="Momentum Source")
+length = input.int(10, title="Momentum Length")
+
+//Turn Bullish/Bearish Table On/Off
+tableOn = input.bool(true, title="Turn Bull & Bear Label On/Off")
+
+//Momentum
+mom = ta.mom(source, length)
+
+//Plot Momentum & Zero Line
+zeroLine = plot(0, title="Zero Line", color=color.gray, linewidth=1, style=plot.style_line)
+momLine = plot(mom, title="Momentum Line", color=mom > 0 ? #00e676 : #ff5252, linewidth=1, style=plot.style_line)
+
+//Background Fill
+fill(momLine, zeroLine, color = mom > 0 ? #00e67640 : #ff525245, title = "Color Fill Momentum Line To Zero Line")
+
+//Buy/Sell Momentum
+sell = mom < 0
+buy = mom > 0
+
+//Label Info
+labelColor = color.new(#000000, 0)
+labelText = ""
+labelColor2 = color.new(#000000, 0)
+labelText2 = ""
+
+//Label Info Logic
+if buy
+    labelColor := color.lime
+    labelText := string("Bullish Momentum")
+else if sell
+    labelColor := color.red
+    labelText := string("Bearish Momentum")
+else
+    labelColor := color.blue
+    labelText := string("Neutral Momentum")
+    
+//Second Label Logic
+if mom > 0 and mom < mom[1]
+    labelColor2 := color.purple
+    labelText2 := string("Down But Bullish")
+else if mom < 0 and mom > mom[1]
+    labelColor2 := color.purple
+    labelText2 := string("Up But Bearish")
+
+//Plot Label
+dataTable = table.new(position.top_right, columns=1, rows=2, bgcolor=#00000000)
+if tableOn and barstate.islast
+    table.cell(table_id=dataTable, column=0, row=0, text=labelText, height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=labelColor)
+    table.cell(table_id=dataTable, column=0, row=1, text=labelText2, height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=labelColor2)

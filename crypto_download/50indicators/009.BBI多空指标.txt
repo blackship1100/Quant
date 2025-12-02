@@ -1,0 +1,36 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study("009.BBI多空指标", overlay=true)
+col_green = color.new(#4caf50, 0)
+col_red = color.new(#f32024, 0)
+col_blue = color.new(#2196f3, 0)
+col_yellow = color.new(#ff9800, 0)
+col_pink = color.new(#f5497a, 0)
+show_bbi = input(title="显示BBI", type=input.bool, defval=true)
+show_color = input(title="变色", type=input.bool, defval=true)
+s1_period = input(8, minval = 1, title = "短均线组1")
+s2_period = input(13, minval = 1, title = "短均线组2")
+s3_period = input(21, minval = 1, title = "短均线组3")
+s4_period = input(34, minval = 1, title = "短均线组4")
+
+s5_period = input(55, minval = 1, title = "长均线组1")
+s6_period = input(89, minval = 1, title = "长均线组2")
+s7_period = input(144, minval = 1, title = "长均线组3")
+s8_period = input(233, minval = 1, title = "长均线组4")
+
+s1 = sma(close, s1_period)
+s2 = sma(close, s2_period)
+s3 = sma(close, s3_period)
+s4 = sma(close, s4_period)
+s5 = sma(close, s5_period)
+s6 = sma(close, s6_period)
+s7 = sma(close, s7_period)
+s8 = sma(close, s8_period)
+
+s = (s1+s2+s3+s4)/4
+l = (s5+s6+s7+s8)/4
+
+bbi_colour = show_color ? (l > l[1] and l[1]>l[2] and l[2]>l[3] and l[3]>l[4] and l[4]>l[5] ? col_green : col_pink) : col_green
+
+plot(show_bbi ? s : na, color = col_yellow,  title = "BBI短周期", linewidth = 2)
+plot(show_bbi ? l : na, color = bbi_colour, title = "BBI长周期", linewidth = 3)

@@ -1,0 +1,77 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="006.ATR通道", overlay=true)
+
+length=input(defval=10,title="ATR周期",minval=1,maxval=500)
+Mult=input(defval=2,title="通道宽度",minval=0.1)
+smoothing = input(title="平滑方式", defval="EMA", options=["RMA", "SMA", "EMA", "WMA", "ALMA"])
+ema_length=input(defval=10,title="EMA")
+
+ma_function(source, length) =>
+    if smoothing == "RMA"
+        rma(source, length)
+    else
+        if smoothing == "SMA"
+            sma(source, length)
+        else
+            if smoothing == "EMA"
+                ema(source, length)
+            else
+                if smoothing == "ALMA"
+                    alma(source, length, 0.85, 6)
+                else
+                    wma(source, length)
+
+line_mid = ma_function(close, length)
+line_top = line_mid + ma_function(tr(true) * Mult, length)
+line_bot = line_mid - ma_function(tr(true) * Mult, length)
+pline_top = plot(line_top, title = "ATR Top", color=color.blue, linewidth=1, style=plot.style_circles)
+pline_bot = plot(line_bot, title = "ATR Bot", color=color.orange, linewidth=1, style=plot.style_circles)
+ema = ema(close, ema_length)
+plot(ema, title = "EMA", color=color.white, linewidth=1)
+
+percent = input(title="跳空幅度", defval=50)
+show_bull = input(title="向上跳空", defval=false)
+show_bear = input(title="向下跳空", defval=true)
+
+find_bull_gap = low >= high[1] + abs(close[1]-open[1])*percent/100 and show_bull ? true : false
+find_bear_gap = high <= low[1] - abs(close[1]-open[1])*percent/100 and show_bear ? true : false
+
+bgcolor(find_bull_gap ? color.blue : find_bear_gap ? color.orange : na)
+
+check_bear_gap(len) => 
+    found = false
+	for i = 1 to len
+		if find_bear_gap[i]
+			found := true
+	found
+
+above_ema = close[2]<=ema and close[1]>=ema and open >= ema ? true : false
+
+signal_b = if check_bear_gap(10) and above_ema and above_ema[1]==false
+	true
+else
+	false
+
+signal_b_close = if close < ema
+	true
+else
+	false
+
+O1= barssince(signal_b)
+O3= barssince(signal_b_close)
+
+buy_enter = if signal_b and O3<O1[1]
+    true
+else
+    false
+
+buy_close = if signal_b_close and barssince(buy_enter)<O3[1]
+    true
+else
+    false
+
+if buy_enter
+    label.new(bar_index, low, style = label.style_labelup, text="做多", color = color.blue, textcolor = color.white, textalign=text.align_left)
+if buy_close
+    label.new(bar_index, high, style = label.style_labeldown, text="平多", color = #95CF68, textcolor = color.white, textalign=text.align_left)

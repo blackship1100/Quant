@@ -1,0 +1,44 @@
+{
+  "ic_top_vs_fifty": [],
+  "ic_top_vs_cloud": [],
+  "ic_top_vs_current": [],
+  "unique_ic_factors": [
+    "T3",
+    "KcUpper",
+    "KcLowerSignal",
+    "TrTrix",
+    "PmoTema",
+    "Tdi",
+    "Rsih",
+    "PacUpper",
+    "FbUpperSignal_v3",
+    "KcSignal",
+    "Rsi",
+    "PacLower",
+    "Rsis",
+    "TiiSignal_v2"
+  ],
+  "unique_fifty_factors": [
+    "williams_r",
+    "kdj_cross",
+    "multi_ema",
+    "ichimoku_cloud",
+    "macd_cross",
+    "volatility_indicator",
+    "dual_cci",
+    "ttm_squeeze",
+    "macd_divergence",
+    "trend_indicator",
+    "force_index",
+    "turtle_trading",
+    "support_resistance",
+    "rsi_divergence",
+    "atr_channel"
+  ],
+  "unique_cloud_factors": [
+    "ichimoku_bullish_factor",
+    "trend_consistency_factor",
+    "breakout_signal_factor",
+    "cloud_bullish_factor"
+  ]
+}

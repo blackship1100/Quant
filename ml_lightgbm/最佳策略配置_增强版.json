@@ -1,0 +1,162 @@
+{
+  "best_config": {
+    "prediction_threshold": 0.55,
+    "position_size_pct": 0.25,
+    "stop_loss_pct": 0.015,
+    "take_profit_pct": 0.03,
+    "total_return": 1.0622824112699862,
+    "total_return_pct": 106.22824112699863,
+    "total_trades": 132,
+    "win_rate": 0.7651515151515151,
+    "avg_profit": 1275.680118291627,
+    "avg_loss": -729.530671627608,
+    "final_capital": 206228.24112699862
+  },
+  "optimization_summary": {
+    "total_tested": 320,
+    "profitable_strategies": 256,
+    "best_return_pct": 106.22824112699863,
+    "mode": "full",
+    "features_used": 23,
+    "new_features": [
+      "macd_normalized",
+      "cci_20",
+      "ichimoku_bullish",
+      "cloud_bullish",
+      "breakout_signal",
+      "trend_consistency"
+    ]
+  },
+  "top_10_strategies": [
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.015,
+      "take_profit_pct": 0.03,
+      "total_return": 1.0622824112699862,
+      "total_return_pct": 106.22824112699863,
+      "total_trades": 132,
+      "win_rate": 0.7651515151515151,
+      "avg_profit": 1275.680118291627,
+      "avg_loss": -729.530671627608,
+      "final_capital": 206228.24112699862
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.025,
+      "take_profit_pct": 0.03,
+      "total_return": 1.0431515283062778,
+      "total_return_pct": 104.31515283062778,
+      "total_trades": 117,
+      "win_rate": 0.8376068376068376,
+      "avg_profit": 1267.7312973129817,
+      "avg_loss": -1048.5533845286484,
+      "final_capital": 204315.15283062778
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.02,
+      "take_profit_pct": 0.03,
+      "total_return": 1.043102600764796,
+      "total_return_pct": 104.31026007647961,
+      "total_trades": 128,
+      "win_rate": 0.7890625,
+      "avg_profit": 1276.7874753857216,
+      "avg_loss": -912.7879606473444,
+      "final_capital": 204310.2600764796
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.03,
+      "take_profit_pct": 0.03,
+      "total_return": 1.0110213718834271,
+      "total_return_pct": 101.10213718834271,
+      "total_trades": 110,
+      "win_rate": 0.8545454545454545,
+      "avg_profit": 1262.562177066916,
+      "avg_loss": -1098.6692159967129,
+      "final_capital": 201102.13718834272
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.015,
+      "take_profit_pct": 0.04,
+      "total_return": 0.9788312882876155,
+      "total_return_pct": 97.88312882876154,
+      "total_trades": 110,
+      "win_rate": 0.7454545454545455,
+      "avg_profit": 1439.3372369704805,
+      "avg_loss": -719.3758786720634,
+      "final_capital": 197883.12882876155
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.025,
+      "take_profit_pct": 0.04,
+      "total_return": 0.9693745777173681,
+      "total_return_pct": 96.93745777173682,
+      "total_trades": 100,
+      "win_rate": 0.82,
+      "avg_profit": 1404.9971889950825,
+      "avg_loss": -1015.1284292144408,
+      "final_capital": 196937.4577717368
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.025,
+      "take_profit_pct": 0.06,
+      "total_return": 0.9658945816027856,
+      "total_return_pct": 96.58945816027857,
+      "total_trades": 83,
+      "win_rate": 0.7831325301204819,
+      "avg_profit": 1760.1086034325833,
+      "avg_loss": -989.8667257132963,
+      "final_capital": 196589.45816027856
+    },
+    {
+      "prediction_threshold": 0.55,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.025,
+      "take_profit_pct": 0.05,
+      "total_return": 0.9657437415566656,
+      "total_return_pct": 96.57437415566656,
+      "total_trades": 89,
+      "win_rate": 0.797752808988764,
+      "avg_profit": 1611.1693209539096,
+      "avg_loss": -989.9248684478334,
+      "final_capital": 196574.37415566656
+    },
+    {
+      "prediction_threshold": 0.45,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.025,
+      "take_profit_pct": 0.04,
+      "total_return": 0.9648834082042786,
+      "total_return_pct": 96.48834082042787,
+      "total_trades": 6927,
+      "win_rate": 0.5247581925797603,
+      "avg_profit": 281.07015446733817,
+      "avg_loss": -282.59061413205467,
+      "final_capital": 196488.34082042787
+    },
+    {
+      "prediction_threshold": 0.45,
+      "position_size_pct": 0.25,
+      "stop_loss_pct": 0.015,
+      "take_profit_pct": 0.04,
+      "total_return": 0.9600730685826396,
+      "total_return_pct": 96.00730685826396,
+      "total_trades": 6949,
+      "win_rate": 0.525111526838394,
+      "avg_profit": 281.2211518122731,
+      "avg_loss": -283.50157759973223,
+      "final_capital": 196007.30685826397
+    }
+  ]
+}

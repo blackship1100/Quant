@@ -1,0 +1,19 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=5
+indicator(title='027.EMA云变色版', overlay=true)
+cloud_col_green = color.new(#2196f3, 80)
+cloud_col_red = color.new(#f32024, 80)
+cloud_col_blue = color.new(#2196f3, 95)
+cloud_col_yellow = color.new(#f32024, 95)
+
+lengthshort = input.int(100, minval=1, title='云上轨')
+lengthlong = input.int(200, minval=1, title='云下轨')
+src = input(close, title='Source')
+mashort = ta.ema(src, lengthshort)
+malong = ta.ema(src, lengthlong)
+
+cloudcolour = mashort >= malong ? mashort < mashort[1] and mashort[1] < mashort[2] and mashort[2] < mashort[3] and mashort[3] < mashort[4] and mashort[4] < mashort[5] ? cloud_col_blue : cloud_col_green : malong < malong[1] and malong[1] < malong[2] and malong[2] < malong[3] and malong[3] < malong[4] and malong[4] < malong[5] ? cloud_col_red : cloud_col_yellow
+mashortline = plot(mashort, color=cloudcolour, linewidth=1, title='云上轨')
+malongline = plot(malong, color=cloudcolour, linewidth=1, title='云下轨')
+fill(mashortline, malongline, color=cloudcolour, title='云', transp=90)
+

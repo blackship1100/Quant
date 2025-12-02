@@ -1,0 +1,145 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="036.TTM挤压指标", overlay=false)
+
+length = input(20, title="布林带周期")
+mult = input(2.0,title="布林带宽度")
+lengthKC=input(20, title="Keltner通道周期")
+multKC = input(1.5, title="Keltner通道宽度")
+signal_close = input(title="平仓信号", type=input.bool, defval=true)
+ma_filter = input(title="EMA过滤", type=input.bool, defval=false)
+ma_length = input(title="EMA周期", type=input.integer, defval=144)
+
+ema = ema(close, ma_length)
+
+// Calculate BB
+source = close
+basis = sma(source, length)
+dev = multKC * stdev(source, length)
+upperBB = basis + dev
+lowerBB = basis - dev
+
+// Calculate KC
+ma = sma(source, lengthKC)
+range = tr
+rangema = sma(range, lengthKC)
+upperKC = ma + rangema * multKC
+lowerKC = ma - rangema * multKC
+
+sqzOn  = (lowerBB > lowerKC) and (upperBB < upperKC)
+sqzOff = (lowerBB < lowerKC) and (upperBB > upperKC)
+noSqz  = (sqzOn == false) and (sqzOff == false)
+
+val = linreg(source  -  avg(avg(highest(high, lengthKC), lowest(low, lengthKC)),sma(close,lengthKC)), lengthKC,0)
+
+bcolor = if val > 0
+    if val > nz(val[1])
+        #26A69A
+    else
+        #B2DFDB
+else
+    if val < nz(val[1])
+        #EF5350
+    else
+        #FFCDD2
+        
+plot(val, color=bcolor, style=plot.style_histogram, linewidth=2)
+
+scolor = if noSqz
+    color.gray
+else 
+    if sqzOn
+        color.white
+bgcolor(scolor)
+
+//long condition
+buy_signal = if val>0 and sqzOff and (sqzOn[1] or val[1]<0)
+    true
+else
+    false
+//long exit
+buy_exit_signal = if (val<0 and val[1]>0) or (sqzOn and sqzOn[1]==false)
+    true
+else
+    if ma_filter and close<ema and close[1]>ema
+        true
+    else
+        false
+//short condition
+sell_signal = if val<0 and sqzOff and (sqzOn[1] or val[1]>0)
+    true
+else
+    false
+//short exit
+sell_exit_signal = if (val>0 and val[1]<0) or (sqzOn and sqzOn[1]==false)
+    true
+else
+    if ma_filter and close>ema and close[1]<ema
+        true
+    else
+        false
+    
+//ema filter
+filter_buy_signal = if ma_filter
+    if close > ema
+        true
+    else
+        false
+else
+    true
+filter_sell_signal = if ma_filter
+    if close < ema
+        true
+    else
+        false
+else
+    true
+    
+c_buy = barssince(buy_signal)
+c_sell = barssince(sell_signal)
+c_buy_exit = barssince(buy_exit_signal)
+c_sell_exit = barssince(sell_exit_signal)
+    
+plotshape(
+	 buy_signal and filter_buy_signal ? val : na,
+	 title="多",
+	 text=" 多 ",
+	 style=shape.labelup,
+	 location=location.bottom,
+	 color=#26A69A,
+	 textcolor=color.white,
+	 transp=0
+     )
+     
+plotshape(
+	 sell_signal and filter_sell_signal ? val : na,
+	 title="空",
+	 text=" 空 ",
+	 style=shape.labeldown,
+	 location=location.top,
+	 color=#EF5350,
+	 textcolor=color.white,
+	 transp=0
+	 )
+	 
+plotshape(
+	 signal_close and buy_exit_signal and c_buy_exit[1]>c_buy ? val : na,
+	 title="平",
+	 text=" 平 ",
+	 style=shape.labelup,
+	 location=location.bottom,
+	 color=color.blue,
+	 textcolor=color.white,
+	 transp=0
+	 )
+	 
+plotshape(
+	 signal_close and sell_exit_signal and c_sell_exit[1]>c_sell ? val : na,
+	 title="平",
+	 text=" 平 ",
+	 style=shape.labeldown,
+	 location=location.top,
+	 color=color.orange,
+	 textcolor=color.white,
+	 transp=0
+	 )

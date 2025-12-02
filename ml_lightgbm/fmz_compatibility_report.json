@@ -1,0 +1,43 @@
+{
+  "data_compatibility": {
+    "issues": [
+      "open价格精度过高(11位小数)",
+      "high价格精度过高(11位小数)",
+      "low价格精度过高(11位小数)",
+      "close价格精度过高(11位小数)"
+    ],
+    "suggestions": [
+      "FMZ通常使用8位小数精度: round(open, 8)",
+      "FMZ通常使用8位小数精度: round(high, 8)",
+      "FMZ通常使用8位小数精度: round(low, 8)",
+      "FMZ通常使用8位小数精度: round(close, 8)"
+    ]
+  },
+  "fee_calculation": {
+    "fee_by_amount": 10.0,
+    "recommendations": [
+      "确认FMZ平台的具体手续费计算方式",
+      "检查是否包含maker/taker费率差异",
+      "验证最小手续费设置"
+    ]
+  },
+  "order_execution": {
+    "next_open": {
+      "price": 67000,
+      "description": "下一根K线开盘价成交"
+    },
+    "immediate": {
+      "price": 67000,
+      "description": "当前价格立即成交"
+    },
+    "with_slippage": {
+      "price": 67033.5,
+      "description": "考虑0.05%滑点成交"
+    }
+  },
+  "indicator_calculation": {
+    "SMA": {
+      "pandas": 66933.1785431533,
+      "manual": 66933.1785431533,
+      "diff": 0.0,
+      "consistent": 

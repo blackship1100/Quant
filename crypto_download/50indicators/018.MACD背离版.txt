@@ -1,0 +1,56 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="018.MACD背离版", shorttitle="018.MACD背离版")
+
+fast_length = input(title="Fast Length", type=input.integer, defval=12)
+slow_length = input(title="Slow Length", type=input.integer, defval=26)
+src = input(title="Source", type=input.source, defval=close)
+signal_length = input(title="Signal Smoothing", type=input.integer, minval = 1, maxval = 50, defval = 9)
+show_x = input(title="Show all crosses", type=input.bool, defval=false)
+show_signal = input(title="Show signal", type=input.bool, defval=true)
+lbR = 1
+lbL = 12
+rangeUpper = 100
+rangeLower = 1
+col_green = #26a69a
+col_red = #ef5350
+col_white = #ffffff
+col_gray = #5d606b
+bearColor = #ef5350
+bullColor = #26a69a
+noneColor = color.new(color.white, 100)
+fast_ma = ema(src, fast_length)
+slow_ma = ema(src, slow_length)
+macd = fast_ma - slow_ma
+signal = ema(macd, signal_length)
+
+plot(macd, title="MACD", color=macd>0 ? col_green : col_red, style=plot.style_area, transp=60)
+plot(crossunder(macd, signal) and show_x ? signal : na, color=col_red, style = plot.style_circles, linewidth = 3, transp = 0, title="X MACD under signal")
+plot(crossover(macd, signal) and show_x ? signal : na, color=col_green, style = plot.style_circles, linewidth = 3, transp = 0, title="X MACD over signal")
+
+plotBull = true
+plotBear = true
+plFound = na(pivotlow(macd, lbL, lbR)) ? false : true
+phFound = na(pivothigh(macd, lbL, lbR)) ? false : true
+
+_inRange(cond) =>
+    bars = barssince(cond == true)
+    rangeLower <= bars and bars <= rangeUpper
+oscHL = macd[lbR] > valuewhen(plFound, macd[lbR], 1) and _inRange(plFound[1])
+priceLL = low[lbR] < valuewhen(plFound, low[lbR], 1)
+bullCond = plotBull and priceLL and oscHL and plFound
+plot(
+	 plFound and show_signal ? macd[lbR] : na,
+	 offset=-lbR,
+	 title="Bullish",
+	 linewidth=1,
+	 color=(bullCond ? bullColor : noneColor))
+oscLH = macd[lbR] < valuewhen(phFound, macd[lbR], 1) and _inRange(phFound[1])
+priceHH = high[lbR] > valuewhen(phFound, high[lbR], 1)
+bearCond = plotBear and priceHH and oscLH and phFound
+plot(
+	 phFound and show_signal ? macd[lbR] : na,
+	 offset=-lbR,
+	 title="Bearish",
+	 linewidth=1,
+	 color=(bearCond ? bearColor : noneColor))

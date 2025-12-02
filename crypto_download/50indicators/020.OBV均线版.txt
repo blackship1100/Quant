@@ -1,0 +1,26 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="020.OBV均线版", shorttitle="020.OBV均线版", format=format.volume, resolution="")
+len = input(title="Period", minval=1, defval=14)
+src = input(title="Source", defval=close)
+bg = input(title="Highlight Background", defval=true, type=input.bool)
+
+smoothing = input(title="Smoothing", defval="EMA", options=["RMA", "SMA", "EMA", "WMA"])
+
+ma_function(source, length) =>
+    if smoothing == "RMA"
+        rma(source, length)
+    else
+        if smoothing == "SMA"
+            sma(source, length)
+        else
+            if smoothing == "EMA"
+                ema(source, length)
+            else
+                wma(source, length)
+
+obvs = cum(sign(change(src)) * volume)
+ema = ma_function(obvs, len)
+plot(obvs, color=color.white, linewidth=2, title="OBV")
+plot(ema, color=ema > ema[1] ? color.blue : color.red, linewidth=1, title="OBV EMA")
+bgcolor(bg ? (obvs > ema ? color.blue : ( obvs < ema ? color.red : na)) : na,  transp=90)

@@ -1,0 +1,27 @@
+{
+  "strategy_config": {
+    "prediction_threshold": 0.51,
+    "position_size_pct": 0.2,
+    "stop_loss_pct": 0.025,
+    "take_profit_pct": 0.05,
+    "transaction_cost": 0.001
+  },
+  "expected_performance": {
+    "return_pct": 2.5,
+    "win_rate": 0.65,
+    "trades_per_day": 3,
+    "risk_reward_ratio": 2.0
+  },
+  "model_info": {
+    "model_file": "/home/jovyan/work/lxk/quant/ml_lightgbm/btc_price_prediction_model.txt",
+    "features_count": 16,
+    "optimal_threshold_range": "0.5 - 0.52"
+  },
+  "usage_instructions": {
+    "1": "模型预测值通常在0.49-0.53范围",
+    "2": "使用低阈值(0.51)可以产生足够的交易信号",
+    "3": "配合2.5%止损和5%止盈进行风险控制",
+    "4": "建议仓位不超过20%以控制风险"
+  },
+  "note": "基于LightGBM模型特性优化的交易策略配置，适用于BTC 5分钟级别交易"
+}

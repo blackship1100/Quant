@@ -1,0 +1,30 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="012.EMA双通道", overlay=true)
+col_green = color.new(#4caf50, 0)
+col_red = color.new(#f32024, 0)
+col_blue = color.new(#2196f3, 0)
+col_yellow = color.new(#ff9800, 0)
+col_black = color.new(#000000, 0)
+col_purple = color.new(#cd2ce6, 0)
+cloud_col_green = color.new(#4caf50, 80)
+cloud_col_red = color.new(#f32024, 80)
+cloud_col_blue = color.new(#2196f3, 80)
+cloud_col_yellow = color.new(#ff9800, 80)
+
+ma1 = input(21, minval = 1, title = "快速通道")
+ma2 = input(55, minval = 1, title = "慢速通道")
+
+
+e1 = ema(high, ma1)
+e2 = ema(low, ma1)
+e3 = ema(high, ma2)
+e4 = ema(low, ma2)
+
+t1=plot(e1, color = col_blue)
+t2=plot(e2, color = col_blue)
+t3=plot(e3, color = col_red)
+t4=plot(e4, color = col_red)
+
+fill(t1, t2, color=cloud_col_blue, title = "快速通道填充")
+fill(t3, t4, color=cloud_col_red, title = "慢速通道填充")

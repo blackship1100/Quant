@@ -1,0 +1,67 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study("039.中枢支撑指标", overlay=true)
+centercolor = input(color.new(color.white, 70), "中枢颜色")
+linecolor   = input(color.white, "线段颜色")
+Size = input(2.5, "中枢宽度", step=0.1)
+mult = 1//input(1.)
+src = close//input(close)
+
+b = 0.,dev = 0.,osc = 0
+n = cum(1) - 1
+a = cum(abs(src - nz(b[1],src)))/n*Size
+b := src > nz(b[1],src) + a ? src : src < nz(b[1],src) - a ? src : nz(b[1],src)
+
+dev := change(b) ? a : nz(dev[1],a)
+upper = b + dev/Size*mult
+lower = b - dev/Size*mult
+
+top = plot(upper==upper[1] ? upper : na,linewidth=1,transp=100, style=plot.style_linebr, editable=false)
+bot = plot(lower==lower[1] ? lower : na,linewidth=1,transp=100, style=plot.style_linebr, editable=false)
+
+fill(top, bot, color=centercolor,transp=70)
+
+//---------------------ZigZag start------------------------------------
+zigzag      = input(title="开启线段", defval=true)
+Depth       = input(15, "线段周期", input.integer, minval=1, step=1)
+Deviation   = 200//input(200, "Deviation", input.integer, minval=1, step=1)
+Backstep    = 3//input(3, "Backstep", input.integer, minval=2, step=1)
+
+line_thick  = input(1, "线段宽度", input.integer, minval=1, maxval=4)
+repaint     = input(true, "重绘")
+
+var last_h = 1, last_h := last_h + 1
+var last_l = 1, last_l := last_l + 1
+var lw = 1, var hg = 1
+lw := lw + 1, hg := hg + 1
+p_lw = -lowestbars(Depth), p_hg = -highestbars(Depth)
+lowing = lw == p_lw or low - low[p_lw] > Deviation*syminfo.mintick
+highing = hg == p_hg or high[p_hg] - high > Deviation*syminfo.mintick
+lh = barssince(not highing[1]), ll = barssince(not lowing[1])
+down = barssince(not (lh > ll)) >= Backstep, zz_lower = low[lw] > low[p_lw], zz_higher = high[hg] < high[p_hg]
+if lw != p_lw and (not down[1] or zz_lower)
+    lw := p_lw < hg ? p_lw : 0
+if hg != p_hg and (down[1] or zz_higher)
+    hg := p_hg < lw ? p_hg : 0
+
+line zz = na
+label point = na
+x1 = down ? lw : hg
+y1 = down ? low[lw] : high[hg]
+
+if down == down[1]
+    if repaint
+        label.delete(point[1])
+        line.delete(zz[1])
+    down
+if down != down[1] and zigzag
+    if down
+        last_h := hg
+    else
+        last_l := lw
+    if not repaint
+        nx = down?last_h:last_l
+        zz := line.new(bar_index-nx, down ? high[nx] : low[nx], bar_index-(down?last_l:last_h), down ? low[last_l] : high[last_h], width=line_thick, color=linecolor)
+    down
+if repaint and zigzag
+    zz := line.new(bar_index-(down?last_h:last_l), down ? high[last_h] : low[last_l], bar_index-x1, y1, width=line_thick, color=linecolor)

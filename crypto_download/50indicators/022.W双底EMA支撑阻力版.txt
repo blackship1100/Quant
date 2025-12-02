@@ -1,0 +1,128 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study("022.W双底EMA支撑阻力版", overlay=true)
+period = input(55, minval = 1, title = "K线范围")
+col = input(color.yellow, "顏色", type = input.color)
+width = input(4, minval = 1, maxval = 10, title = "线宽")
+transp = input(defval=false, title = "半透明")
+rsi_check = input(defval=true, title = "RSI过滤")
+rsi_len = input(21, minval = 1, title = "RSI周期")
+rsi_filter = input(60, minval = 1, title = "RSI值")
+rsi = rsi(close, rsi_len)
+
+ema_len = input(144, minval = 1, title = "趋势线EMA")
+ema = ema(close, ema_len)
+plot(ema, title = "EMA", color=color.white, linewidth=2)
+
+found = false
+w5_checker = false
+end = false
+rsi_condition = true
+w1_index = 0
+w2_index = 0
+w3_index = 0
+w4_index = 0
+w5_index = 0
+w1 = 0.0
+w2 = 0.0
+w3 = 0.0
+w4 = 0.0
+w5 = 0.0
+
+for j = 0 to floor(period/2)
+    w5_checker := false
+    end := false
+    rsi_condition := true
+    
+    this_period = period - j
+
+    mid_point = floor(this_period/2)
+
+    w1_index := this_period
+    w2_index := this_period-1
+    w3_index := mid_point
+    w4_index := 2
+    w5_index := 1
+
+    w1 := high[this_period]
+    w2 := low[this_period-1]
+    w3 := high[mid_point]
+    w4 := low[2]
+    w5 := high[1]
+
+    //find w4
+    for i = 2 to mid_point-1
+        if low[i] < w4
+            w4 := low[i]
+            w4_index := i
+
+    //find w2
+    for i = mid_point+1 to this_period-1
+        if low[i] < w2
+            w2 := low[i]
+            w2_index := i
+
+    //find w3
+    for i = w2_index+1 to w4_index-1
+        if high[i] > w3
+            w3 := high[i]
+            w3_index := i
+
+    //find w1
+    for i = w4_index+1 to this_period
+        if high[i] > w3
+            w1 := high[i]
+            w1_index := i
+            break
+            
+    //double check w4 by w3 and w5
+    for i = w5_index+1 to w3_index-1
+        if low[i] < w4
+            w4 := low[i]
+            w4_index := i
+
+    for i = 1 to w4_index
+        if w4_index-i >= 0
+            if high[w4_index-i] > w3
+                w5 := high[w4_index-i]
+                w5_index := w4_index-i
+                break
+
+    w5_checker := if w5_index == 1
+        true
+            
+    //where to end
+    end := if(high[1] > high[2] and high[1] > w3 and high[2] < w3)
+        true
+
+    rsi_condition := if rsi_check
+        if rsi[1] <= rsi_filter 
+            true
+        else
+            false
+
+
+    found := if w2 <= ema[w2_index] and w5_checker and end and w1 > w2 and w1 > w3 and w1 > w4 and w5 > w2 and w5 > w3 and w5 > w4 and w4 >= w2 and w1_index > w2_index and w2_index > w3_index and w3_index > w4_index and w4_index > w5_index and w3_index < w2_index and w4 <= (w3-w2)/2 + w2 and rsi_condition and w3_index < w1_index - (w1_index - w5_index)/4 and w3_index > w5_index + (w1_index - w5_index)/4
+        true
+        
+    if found
+        break
+
+
+if found
+    w1_line = line.new(x1=bar_index[w1_index], y1=high[w1_index], x2=bar_index[w2_index], y2=low[w2_index],color=col, width=width)
+    w2_line = line.new(x1=bar_index[w2_index], y1=low[w2_index], x2=bar_index[w3_index], y2=high[w3_index],color=col, width=width)
+    w3_line = line.new(x1=bar_index[w3_index], y1=high[w3_index], x2=bar_index[w4_index], y2=low[w4_index],color=col, width=width)
+    w4_line = line.new(x1=bar_index[w4_index], y1=low[w4_index], x2=bar_index[w5_index], y2=high[w5_index],color=col, width=width)
+    
+    thisText = '买@'+tostring(close[w5_index])+'\n损@'+tostring(low[w2_index])
+    label.new(bar_index[w5_index], high[w5_index], style = label.style_labeldown, text=thisText, color = col, textcolor = color.black, textalign=text.align_left)
+    
+//-----------------Resistance, Support------------------------------------
+showRS   = input(title="支撐阻力开关", defval=true)
+lengthRS = input(title="周期", defval=10)
+highRS   = valuewhen(high >= highest(high, lengthRS), high, 0)
+lowRS    = valuewhen(low <= lowest(low, lengthRS), low, 0)
+plot(title="阻力", series=showRS and highRS ? highRS : na, color=highRS != highRS[1] ? na : color.blue, linewidth=1, transp=25, offset=0)
+plot(title="支撑", series=showRS and lowRS ? lowRS : na, color=lowRS != lowRS[1] ? na : color.yellow, linewidth=1, transp=25, offset=0)
+//-----------------Resistance, Support------------------------------------

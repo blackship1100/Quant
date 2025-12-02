@@ -1,0 +1,15 @@
+//@version=3
+study(title="049.多空分界线", shorttitle="049.多空分界线", overlay=true)
+
+emaBase = input(150, minval=1, title="EmaB")
+emaConversion = input(200, minval=1, title="EmaC")
+
+leadLine1 = sma(close, emaBase)
+leadLine2 = sma(close, emaConversion)
+
+
+p1 = plot(leadLine1, color=green,
+ title="Lead 1")
+p2 = plot(leadLine2, color=red, 
+ title="Lead 2")
+fill(p1, p2, color = leadLine1 > leadLine2 ? green : red)

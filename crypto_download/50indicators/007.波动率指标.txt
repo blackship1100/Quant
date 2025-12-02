@@ -1,0 +1,7 @@
+
+study("007.波动率指标")
+period=input(60,minval=1)
+trp()=>
+      tr / ohlc4* 100
+TRPma=ema(trp(),period)
+plot(TRPma,color=purple)

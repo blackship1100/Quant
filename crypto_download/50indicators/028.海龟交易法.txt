@@ -1,0 +1,99 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="028.海龟交易法", overlay=true)
+
+col_green = #26a69a
+col_lightgreen = #b2dfdb
+col_red = #ef5350
+col_lightred = #ffcdd2
+col_blue = #2196f3
+col_yellow = #ff9800
+col_pink = #f5497a
+col_purple = #d60f94
+col_darkblue = #119999
+col_black = #000000
+col_gray = #d1d4dc
+
+ema_filter = input(title="EMA线过滤", type=input.bool, defval=true)
+ema_len = input(55,"EMA周期", minval=1)
+short_enter_len = input(20,"入场", minval=1)
+short_exit_len = input(10, "出场", minval=1)
+
+show_lines = input(title="显示高低点线", type=input.bool, defval=false)
+show_signals = input(title="显示买卖信号", type=input.bool, defval=true)
+show_highlight = input(title="显示背景高亮", type=input.bool, defval=true)
+
+ema  = ema(close, ema_len)
+lowest_20 = lowest(low, short_enter_len)
+highest_20 = highest(high, short_enter_len)
+lowest_10 = lowest(low, short_exit_len)
+highest_10 = highest(high, short_exit_len)
+
+plot(ema_filter ? ema : na, color=col_purple, linewidth=3)
+plot(show_lines ? highest_20 : na, color=col_purple)
+plot(show_lines ? lowest_20 : na, color=col_purple)
+plot(show_lines ? highest_10 : na, color=col_green)
+plot(show_lines ? lowest_10 : na, color=col_green)
+
+s1_upper = plot(highest_20, editable=false, transp=100)
+s1_lower = plot(lowest_20, editable=false, transp=100)
+
+s1_enter_long = if high == highest_20[1] or crossover(high,highest_20[1])
+    if ema_filter
+        if low >= ema
+            true
+        else
+            false
+    else
+        true
+else
+    false
+s1_exit_long = if low == lowest_10[1] or crossover(lowest_20[1],low)
+    true
+else
+    false
+s1_enter_short = if low == lowest_20[1] or crossover(lowest_20[1],low)
+    if ema_filter
+        if high <= ema
+            true
+        else
+            false
+    else
+        true
+else
+    false
+s1_exit_short = if high == highest_10[1] or crossover(high,highest_10[1])
+    true
+else
+    false
+
+O1= barssince(s1_enter_long)
+O2= barssince(s1_enter_short)
+O3= barssince(s1_exit_long)
+O4= barssince(s1_exit_short)
+
+E1= barssince(s1_enter_long[1])
+E2= barssince(s1_enter_short[1])
+E3= barssince(s1_exit_long[1])
+E4= barssince(s1_exit_short[1])
+
+if show_signals and s1_enter_long and O3<O1[1]
+    label.new(bar_index, low, style = label.style_labelup, text="Open Buy\n@"+tostring(highest_20[1]), color = col_blue, textcolor = color.white, textalign=text.align_left)
+
+if show_signals and s1_exit_long and O1<O3[1]
+    label.new(bar_index, low, style = label.style_labelup, text="Close Buy\n@"+tostring(lowest_10[1]), color = col_blue, textcolor = color.white, textalign=text.align_left)
+
+if show_signals and s1_enter_short and O4<O2[1]
+    label.new(bar_index, high, style = label.style_labeldown, text="Open Sell\n@"+tostring(lowest_20[1]), color = col_pink, textcolor = color.white, textalign=text.align_left)
+
+if show_signals and s1_exit_short and O2<O4[1]
+    label.new(bar_index, high, style = label.style_labeldown, text="Close Sell\n@"+tostring(highest_10[1]), color = col_pink, textcolor = color.white, textalign=text.align_left)
+
+mid_20_10=iff(barssince(high>=highest_20[1])<=barssince(low<=lowest_20[1]),lowest_10,highest_10)
+// mid_20_10 = avg(highest_20, lowest_20)
+s1_mid=plot(mid_20_10, color=col_yellow, title="多空分界线", linewidth=1)
+
+s1_color1= show_highlight and min(O1,O2,O3)==O1 ? col_blue : na
+s1_color2= show_highlight and min(O1,O2,O4)==O2 ? col_pink : na
+fill(s1_upper, s1_mid, color=s1_color1, transp=90, title="Buy Background")
+fill(s1_lower, s1_mid, color=s1_color2, transp=90, title="Sell Background")

@@ -1,0 +1,80 @@
+# ============================================
+# lxk/quant 项目 Git 忽略配置
+# ============================================
+
+# Python相关
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# 环境配置
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 报告文件（占用空间大，可重新生成）
+reports/
+*.html
+*.pdf
+
+# 日志文件
+*.log
+logs/
+
+# 数据文件
+*.csv
+*.parquet
+*.feather
+
+# 备份文件
+backups/
+*.backup
+*.bak
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+
+# 配置文件（包含敏感信息）
+config.py
+**/config.py
+!**/config.example.py
+
+# 大文件和数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# OS相关
+Thumbs.db
+
+# Claude相关
+.claude/
+
+# 优化器缓存
+optimizer/
+
+# 同步脚本（包含token）
+auto_sync_to_github.sh
+sync_log.txt

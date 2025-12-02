@@ -1,0 +1,25 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+study("040.最高最低点位", overlay=true, max_labels_count=500)
+
+gr="往左边看 / 往右边看"
+leftLenH = input(title="高点", type=input.integer, defval=10, minval=1, inline="高点",group=gr)
+rightLenH = input(title="/", type=input.integer, defval=10, minval=1, inline="高点",group=gr)
+colorH = input(title="", defval=#d1d4dc, inline="高点",group=gr)
+
+leftLenL = input(title="低点", type=input.integer, defval=10, minval=1, inline="低点", group=gr)
+rightLenL = input(title="/", type=input.integer, defval=10, minval=1, inline="低点",group=gr)
+colorL = input(title="", defval=#d1d4dc, inline="低点",group=gr)
+
+colorT = input(title="文字顏色", defval=#131722)
+
+ph = pivothigh(leftLenH, rightLenH)
+pl = pivotlow(leftLenL, rightLenL)
+
+drawLabel(_offset, _pivot, _style, _color) =>
+    if not na(_pivot)
+        label.new(bar_index[_offset], _pivot, tostring(_pivot, format.mintick), style=_style, color=_color, textcolor=colorT)
+
+drawLabel(rightLenH, ph, label.style_label_down, colorH)
+drawLabel(rightLenL, pl, label.style_label_up, colorL)

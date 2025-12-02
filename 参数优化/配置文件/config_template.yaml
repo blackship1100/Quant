@@ -1,0 +1,78 @@
+# 参数优化配置文件模板
+# 复制此文件并修改为您的需求
+
+# 数据源配置
+data_source:
+  type: crypto  # 'crypto' 或 'hk_stock'
+  symbols:
+    - BTCUSDT
+    - ETHUSDT
+  time_range:
+    start: "2025-09-01 00:00:00"
+    end: "2025-09-30 23:59:59"
+
+# 回测配置
+backtest:
+  initial_capital: 1000000.0
+  commission_rate: 0.001
+  slippage: 0.0005
+
+# RSI策略参数空间
+rsi_strategy:
+  param_space:
+    rsi_period: [5, 7, 10, 14, 20, 30]
+    rsi_oversold: [20, 25, 30, 35]
+    rsi_overbought: [65, 70, 75, 80]
+
+# Ichimoku策略参数空间
+ichimoku_strategy:
+  param_space:
+    # 使用倍数配置（推荐）
+    multiplier: 15
+    base_params:
+      tenkan: 7
+      kijun: 211
+      senkou_b: 120
+      displacement: 41
+      breakout: 25
+      ema: 171
+
+    # 或者直接指定参数范围
+    # tenkan_period: [105, 210, 315]
+    # kijun_period: [3165, 4220, 5275]
+    # senkou_span_b_period: [1800, 2400, 3000]
+    # displacement: [615, 820, 1025]
+    # breakout_period: [375, 500, 625]
+    # ema_period: [2565, 3420, 4275]
+
+# 因子有效性测试
+factor_test:
+  factor_type: rsi  # 'rsi', 'sma', 'ema'
+  param_space:
+    rsi_period: [5, 7, 10, 14, 20, 28, 30, 50]
+  ic_config:
+    lookback_window: 20
+    forward_periods: 1
+
+# 优化配置
+optimization:
+  method: grid  # 'grid' 或 'random'
+  objective_metric: sharpe_ratio  # 'sharpe_ratio', 'total_return_pct', 'calmar_ratio', 'ic_ir'
+  maximize: true
+
+  # 随机搜索配置（仅当method='random'时使用）
+  random_search:
+    n_iterations: 50
+    seed: 42
+
+# 结果保存配置
+output:
+  save_dir: 参数优化/结果分析
+  save_format: [csv, json]  # 保存格式
+
+# 过拟合检测配置
+overfitting_check:
+  enabled: true
+  threshold:
+    std_ratio: 0.3  # 标准差/均值 阈值
+    best_vs_avg_ratio: 1.5  # 最优/平均 阈值

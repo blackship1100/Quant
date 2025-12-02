@@ -1,0 +1,14 @@
+//@version=5
+indicator("005.标准差通道", overlay=true)
+len=input(defval = 21,title = "周期")
+count=input(defval = 3,title = "标准差")
+// 计算价格的21日均线
+sma21 = ta.sma(close, len)
+// 计算价格的标准差
+stdDev = ta.stdev(close, 21)
+// 计算上轨和下轨
+upperBand = sma21 + (stdDev * count)
+lowerBand = sma21 - (stdDev * count)
+// 绘制上轨和下轨
+plot(upperBand, color=color.blue, title="Upper Band")
+plot(lowerBand, color=color.blue, title="Lower Band")

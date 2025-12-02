@@ -1,0 +1,23 @@
+{
+  "strategy_params": {
+    "symbol": "BTCUSDT",
+    "timeframe": "1H",
+    "rsi_period": 14,
+    "buy_threshold": 30,
+    "sell_threshold": 70,
+    "fee_rate": 0.001,
+    "execution_method": "next_open"
+  },
+  "results": {
+    "initial_balance": 100000,
+    "final_balance": 100000.0,
+    "total_pnl": 0.0,
+    "return_rate": 0.0,
+    "total_trades": 0,
+    "win_count": 0,
+    "loss_count": 0,
+    "win_rate": 0,
+    "total_fees": 0
+  },
+  "trades": []
+}

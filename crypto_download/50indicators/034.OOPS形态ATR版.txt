@@ -1,0 +1,84 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+study(title="034.OOPS形态ATR版", overlay=true, max_bars_back=1000)
+length=input(defval=1,title="ATR周期",minval=1)
+mult=input(defval=1.5,title="通道宽度",minval=0.1)
+smoothing = input(title="平滑方式", defval="RMA", options=["RMA", "SMA", "EMA", "WMA", "ALMA"])
+ema_length=input(defval=10,title="MA")
+r=input(defval=3,title="固定盈亏比值",minval=1)
+
+ma_function(source, length) =>
+    if smoothing == "RMA"
+        rma(source, length)
+    else
+        if smoothing == "SMA"
+            sma(source, length)
+        else
+            if smoothing == "EMA"
+                ema(source, length)
+            else
+                if smoothing == "ALMA"
+                    alma(source, length, 0.85, 6)
+                else
+                    wma(source, length)
+                    
+ema = sma(close, ema_length)
+plot(ema, title = "EMA", color=color.white, linewidth=1)
+
+line_mid = ma_function(close, length)
+line_top = line_mid + ma_function(tr(true) * mult, length)
+line_bot = line_mid - ma_function(tr(true) * mult, length)
+plot(line_top, title = "ATR Top", color=color.blue, linewidth=2, style=plot.style_circles, display=display.none)
+plot(line_bot, title = "ATR Bot", color=color.orange, linewidth=2, style=plot.style_circles)
+
+show_bear = input(title="跳空高亮", defval=true)
+percent = input(title="跳空幅度", defval=50)
+
+find_bull_gap = open > high[1] + abs(close[1]-open[1])*percent/100 ? true : false
+find_bear_gap = open < low[1] - abs(close[1]-open[1])*percent/100 ? true : false
+
+check_bear_gap(len) => 
+    found = false
+	for i = 1 to len
+		if find_bear_gap[i]
+			found := true
+			break
+	found
+
+
+hi_bar = highestbars(high,30)
+hi = highest(high,30)
+lo_bar = lowestbars(low,30)
+lo = lowest(low,30)
+
+bear_market = if (highest(high,30) - open)/highest(low,30) >= 0.1 and hi_bar<=-20 and lo_bar >= -10 and lo_bar-hi_bar>=20
+    true
+else
+    false
+
+open_price = 0.0
+stop_price = 0.0
+target_price = 0.0
+
+signal_b = if find_bear_gap and high>low[1] and bear_market and close<ema
+    open_price := close
+    stop_price := line_bot
+    target_price := (open_price - stop_price) * r + open_price
+    true
+else
+	false
+
+position_open = barssince(signal_b)
+
+
+buy_enter = if signal_b //and position_close<position_open[1]
+    true
+else
+    false
+
+
+if buy_enter
+    label.new(bar_index, low, style = label.style_labelup, text="多@"+tostring(open_price)+"\n损@"+tostring(stop_price)+"\n盈@"+tostring(target_price), color = #13A6A7, textcolor = color.white, textalign=text.align_left)
+    
+bgcolor(signal_b and show_bear ? color.orange : na)

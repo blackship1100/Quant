@@ -1,0 +1,33 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+study(title="015.一目均衡表", shorttitle="015.一目均衡表", overlay=true, resolution="")
+
+conversionPeriods = input(9, minval=1, title="Conversion Line Periods"),
+basePeriods = input(26, minval=1, title="Base Line Periods")
+laggingSpan2Periods = input(52, minval=1, title="Lagging Span 2 Periods"),
+displacement = input(26, minval=1, title="Displacement")
+show_ichimoku_x = input(title="Show Cross", type=input.bool, defval=true)
+hide_lines = input(title="Reduce lines", type=input.bool, defval=true)
+
+donchian(len) => avg(lowest(len), highest(len))
+
+conversionLine = donchian(conversionPeriods)
+baseLine = donchian(basePeriods)
+leadLine1 = avg(conversionLine, baseLine)
+leadLine2 = donchian(laggingSpan2Periods)
+
+plot(conversionLine, color=#0496ff, title="Conversion Line")
+plot(baseLine, color=#991515, title="Base Line")
+plot(hide_lines ? na : close, offset = -displacement + 1, color=#459915, title="Lagging Span")
+
+p1 = plot(leadLine1, offset = displacement - 1, color=color.green,
+ title="Lead 1", transp= hide_lines ? 100 : 0)
+p2 = plot(leadLine2, offset = displacement - 1, color=color.red,
+ title="Lead 2", transp= hide_lines ? 100 : 0)
+fill(p1, p2, color = leadLine1 > leadLine2 ? color.green : color.red)
+
+ichimoku_long_signal  = crossover(conversionLine, baseLine)
+ichimoku_short_signal = crossunder(conversionLine, baseLine)
+plotshape(show_ichimoku_x ? ichimoku_long_signal : na,  text='▲', style=shape.labelup, textcolor=color.white,  color = color.green, location = location.belowbar, title = "金叉")
+plotshape(show_ichimoku_x ? ichimoku_short_signal : na, text='▼', style=shape.labeldown, textcolor=color.white, color = color.red,   location = location.abovebar, title = "死叉")

@@ -1,0 +1,24 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study("023.乖离率三线版")
+fast_length = input(title="Fast Length", type=input.integer, defval=21)
+medium_length = input(title="Medium Length", type=input.integer, defval=55)
+slow_length = input(title="Slow Length", type=input.integer, defval=144)
+bg = input(title="Background Color", defval=true)
+
+col_green = #26a69a
+col_red = #ef5350
+col_blue = #2196f3
+col_yellow = #ff9800
+
+fast=(close-ema(close,fast_length))/ema(close,fast_length)*100
+medium=(close-ema(close,medium_length))/ema(close,medium_length)*100
+slow=(close-ema(close,slow_length))/ema(close,slow_length)*100
+
+plot(slow,"slow",col_blue)
+plot(medium,"medium",col_yellow)
+plot(fast,"fast",col_red)
+
+hline(0, color=#434651, linestyle=hline.style_solid)
+
+bgcolor(bg ? (fast>medium and medium>slow ? color.orange : (fast<medium and medium<slow ? color.blue : na)) : na)

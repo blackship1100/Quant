@@ -1,0 +1,58 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="003.MACD金死叉", shorttitle="003.MACD金死叉")
+
+fast_length = input(title="快线", type=input.integer, defval=12)
+slow_length = input(title="慢线", type=input.integer, defval=26)
+src = close
+signal_length = input(title="平滑周期", type=input.integer, minval = 1, maxval = 50, defval = 9)
+sma_source = input(title="使用SMA(柱)", type=input.bool, defval=false)
+sma_signal = input(title="使用SMA(线)", type=input.bool, defval=false)
+show_x = input(title="显示所有交叉", type=input.bool, defval=true)
+show_x_only = input(title="用EMA过滤", type=input.bool, defval=false)
+ema_length = input(title="EMA周期", type=input.integer, defval=144)
+show_signal = input(title="显示买卖信号", type=input.bool, defval=false)
+show_alert = input(title="买卖信号预警", type=input.bool, defval=false)
+
+col_grow_above = #26A69A
+col_grow_below = #FFCDD2
+col_fall_above = #B2DFDB
+col_fall_below = #EF5350
+col_macd = #0094ff
+col_signal = #ff6a00
+col_green = #4caf50
+col_red = #f32024
+col_white = #ffffff
+
+fast_ma = sma_source ? sma(src, fast_length) : ema(src, fast_length)
+slow_ma = sma_source ? sma(src, slow_length) : ema(src, slow_length)
+macd = fast_ma - slow_ma
+signal = sma_signal ? sma(macd, signal_length) : ema(macd, signal_length)
+hist = macd - signal
+trend_ema = ema(close, ema_length)
+show_cross_only_up = show_x_only ? (close < trend_ema ? true : false) : true
+show_cross_only_down = show_x_only ? (close > trend_ema ? true : false) : true
+
+plot(hist, title="柱", style=plot.style_columns, color=(hist>=0 ? (hist[1] < hist ? col_grow_above : col_fall_above) : (hist[1] < hist ? col_grow_below : col_fall_below) ), transp=0 )
+plot(macd, title="MACD", color=col_macd, transp=0)
+plot(signal, title="信号线", color=col_signal, transp=0)
+plot(crossunder(macd, signal) and show_x and show_cross_only_up ? signal : na, color=col_red, style = plot.style_circles, linewidth = 3, transp = 0, title="死叉")
+plot(crossover(macd, signal) and show_x and show_cross_only_down ? signal : na, color=col_green, style = plot.style_circles, linewidth = 3, transp = 0, title="金叉")
+hline(0, title="0", color=color.gray, linestyle=hline.style_dashed)
+
+f_top_fractal(_src)=>_src[4] < _src[2] and _src[3] < _src[2] and _src[2] > _src[1] and _src[2] > _src[0]
+f_bot_fractal(_src)=>_src[4] > _src[2] and _src[3] > _src[2] and _src[2] < _src[1] and _src[2] < _src[0]
+f_fractalize(_src)=>f_top_fractal(_src) ? 1 : f_bot_fractal(_src) ? -1 : 0
+fractal_top = f_fractalize(hist) > 0 ? hist[2] : na
+fractal_bot = f_fractalize(hist) < 0 ? hist[2] : na
+high_prev = valuewhen(fractal_top, hist[2], 1) 
+high_price = valuewhen(fractal_top, high[2], 1)
+low_prev = valuewhen(fractal_bot, hist[2], 1) 
+low_price = valuewhen(fractal_bot, low[2], 1)
+regular_bearish_div = fractal_top and high[2] > high_price and hist[2] < high_prev
+regular_bullish_div = fractal_bot and low[2] < low_price and hist[2] > low_prev
+plotshape(title='卖', series=regular_bearish_div and show_signal ? hist[2] : na, text='卖', style=shape.labeldown, location=location.absolute, color=col_red, textcolor=col_white, offset=-2)
+plotshape(title='买', series=regular_bullish_div and show_signal ? hist[2] : na, text='买', style=shape.labelup, location=location.absolute, color=col_green, textcolor=col_white, offset=-2)
+
+alertcondition(regular_bearish_div and show_signal and show_alert, 'MACD卖信号', message='MACD卖信号')
+alertcondition(regular_bullish_div and show_signal and show_alert, 'MACD买信号', message='MACD买信号')

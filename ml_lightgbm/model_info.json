@@ -1,0 +1,27 @@
+{
+  "model_type": "LightGBM",
+  "task": "BTC\u4ef7\u683c\u65b9\u5411\u9884\u6d4b",
+  "features": [
+    "returns",
+    "log_returns",
+    "high_low_ratio",
+    "close_open_ratio",
+    "sma_5",
+    "sma_10",
+    "sma_20",
+    "sma_ratio_5_20",
+    "rsi_14",
+    "bb_position",
+    "volume_ratio",
+    "momentum_5",
+    "momentum_10",
+    "volatility_5",
+    "volatility_10",
+    "price_change_pct"
+  ],
+  "performance": {
+    "accuracy": 0.48986486486486486,
+    "auc": 0.5125
+  },
+  "timestamp": "2025-10-27T13:03:28.343002"
+}

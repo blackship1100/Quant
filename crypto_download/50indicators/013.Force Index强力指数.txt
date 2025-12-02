@@ -1,0 +1,7 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="013.Force Index强力指数", shorttitle="013.Force Index强力指数", format=format.volume, resolution="")
+length = input(13, minval=1, title="FI Length")
+efi = ema(change(close) * volume, length)
+plot(efi, color=efi > 0 ? #26a69a : (efi < 0 ? #ef5350 : color.white), title="Force Index Line", linewidth=3)
+hline(0, color=#606060, title="Zero", linestyle=hline.style_solid)

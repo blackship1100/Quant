@@ -1,0 +1,14 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study("008.压力支撑位",overlay=true, resolution="")
+len = input(144, minval=1, title="周期")
+out = ema(close, len)
+plot(out, title="EMA", color=color.white, linewidth=2)
+//-----------------Resistance, Support------------------------------------
+showRS   = input(title="支撑阻力开关", defval=true)
+lengthRS = input(title="周期", defval=5)
+highRS   = valuewhen(high >= highest(high, lengthRS), high, 0)
+lowRS    = valuewhen(low <= lowest(low, lengthRS), low, 0)
+plot(title="Resistance", series=showRS and highRS ? highRS : na, color=highRS != highRS[1] ? na : color.blue, linewidth=1, transp=25, offset=0)
+plot(title="Support", series=showRS and lowRS ? lowRS : na, color=lowRS != lowRS[1] ? na : color.yellow, linewidth=1, transp=25, offset=0)
+//-----------------Resistance, Support------------------------------------

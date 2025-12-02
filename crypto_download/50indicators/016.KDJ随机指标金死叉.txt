@@ -1,0 +1,25 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="016.KDJ随机指标金死叉", shorttitle="016.KDJ随机指标金死叉", format=format.price, precision=2, resolution="")
+periodK = input(14, title="K", minval=1)
+periodD = input(3, title="D", minval=1)
+smoothK = input(3, title="Smooth", minval=1)
+show_x_only = input(title="Show crosses only with EMA trend", type=input.bool, defval=true)
+ema_length = input(title="EMA Length", type=input.integer, defval=144)
+
+k = sma(stoch(close, high, low, periodK), smoothK)
+d = sma(k, periodD)
+kline = plot(k, title="%K", color=#0094FF)
+dline = plot(d, title="%D", color=#FF6A00)
+h0 = hline(80, "Upper Band", color=#606060)
+h1 = hline(20, "Lower Band", color=#606060)
+fill(h0, h1, color=color.white, transp=95, title="Background")
+col_green = #4caf50
+col_red = #f32024
+
+trend_ema = ema(close, ema_length)
+show_cross_only_up = show_x_only ? (close[1] < trend_ema ? true : false) : true
+show_cross_only_down = show_x_only ? (close[1] > trend_ema ? true : false) : true
+
+plot(crossunder(k, d) and show_cross_only_up ? d : na, color=col_red, style = plot.style_circles, linewidth = 3, title="KD under")
+plot(crossover(k, d) and show_cross_only_down ? d : na, color=col_green, style = plot.style_circles, linewidth = 3, title="KD over")

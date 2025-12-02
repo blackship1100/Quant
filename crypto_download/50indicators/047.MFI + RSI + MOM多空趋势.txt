@@ -1,0 +1,142 @@
+// © FriendOfTheTrend
+//@version=5
+
+indicator("047.MFI + RSI + MOM多空趋势", shorttitle="MFI + RSI + MOM", overlay=false)
+
+//Turn Table On/Off
+tabelOn = input.bool(true, title="Turn Bull & Bear Table On/Off", group="Table On/Off")
+
+//Mom Inputs
+momSource = input.source(close, title="Momentum Source", group="Momentum Inputs")
+momLength = input.int(100, title="Momentum Length", group="Momentum Inputs")
+
+//MFI Inputs
+mfiSource = input.source(close, title="MFI Source", group="Money Flow Index Inputs")
+mfiLength = input.int(100, title="MFI Length", group="Money Flow Index Inputs")
+
+//RSI Inputs
+rsiSource = input.source(close, title="RSI Source", group="Relative Strength Index Inputs")
+rsiLength = input.int(100, title="RSI Length", group="Relative Strength Index Inputs")
+
+//Color Inputs
+momColor = input.color(color.aqua, title="Momentum Line Color", group="Line Colors")
+mfiColor = input.color(color.lime, title="Money Flow Index Line Color", group="Line Colors")
+rsiColor = input.color(color.purple, title="Relative Strength Index Line Color", group="Line Colors")
+
+//Color Fill Inputs
+momFillColor = input.color(#00bcd440, title="Momentum Line Fill Color", group="Line Fill Colors")
+mfiFillColor = input.color(#00e67640, title="Money Flow Index Line Fill Color", group="Line Fill Colors")
+rsiFillColor = input.color(#9c27b040, title="Relative Strength Index Line Fill Color", group="Line Fill Colors")
+
+//Momentum
+mom = ta.mom(momSource, momLength)
+
+//Money Flow Index
+mfi = ta.mfi(mfiSource, mfiLength)
+
+//RSI
+rsi = ta.rsi(rsiSource, rsiLength)
+
+//Normalize Function
+normalize(_src, _min, _max) =>
+    var _historicMin = 10e10
+    var _historicMax = -10e10
+    _historicMin := math.min(nz(_src, _historicMin), _historicMin)
+    _historicMax := math.max(nz(_src, _historicMax), _historicMax)
+    _min + (_max - _min) * (_src - _historicMin) / math.max(_historicMax - _historicMin, 10e-10)
+
+//Normalize Momentum
+momNorm = normalize(mom, 0, 100)
+
+//Plot Momentum & Zero Line
+momLine = plot(momNorm, title="Momentum Line", color=momColor, linewidth=1, style=plot.style_line)
+
+//RSI Line Plot
+rsiLine = plot(rsi, title="RSI Line", color=rsiColor, linewidth=1, style=plot.style_line)
+
+//MFI Plot Lines
+mfiLine = plot(mfi, title="MFI Line", color=mfiColor, linewidth=1, style=plot.style_line)
+
+//Regular Line Plots
+midLine = plot(50, title="Mid Line", color=color.white, linewidth=2, style=plot.style_line)
+buyLine = plot(25, title="Buy Line", color=color.gray, linewidth=1, style=plot.style_line)
+sellLine = plot(75, title="Sell Line", color=color.gray, linewidth=1, style=plot.style_line)
+
+//Mom Background Fill
+fill(momLine, midLine, color = momFillColor, title = "Color Fill Momentum Line To Mid Line")
+fill(rsiLine, midLine, color = rsiFillColor, title = "Color Fill RSI Line To Mid Line")
+fill(mfiLine, midLine, color = mfiFillColor, title = "Color Fill MFI Line To Mid Line")
+
+//Buy/Sell Momentum
+momSell = momNorm < 50
+momBuy = momNorm > 50
+momNeutral = momNorm == 50
+
+//Buy/Sell MFI
+mfiSell = mfi < 50
+mfiBuy = mfi > 50
+mfiNeutral = mfi == 50
+
+//Buy/Sell RSI
+rsiSell = rsi < 50
+rsiBuy = rsi > 50
+rsiNeutral = rsi == 50
+
+//Mom Label Info
+momLabelColor = color.new(#000000, 0)
+momLabelText = ""
+
+//MFI Label Info
+mfiLabelColor = color.new(#000000, 0)
+mfiLabelText = ""
+
+//RSI Label Info
+rsiLabelColor = color.new(#000000, 0)
+rsiLabelText = ""
+
+//MFI Label Logic
+if mfiBuy
+    mfiLabelColor := color.lime
+    mfiLabelText := string("Bullish Money Flow")
+else if mfiSell
+    mfiLabelColor := color.red
+    mfiLabelText := string("Bearish Money Flow")
+else if mfiNeutral
+    mfiLabelColor := color.blue
+    mfiLabelText := string("Neutral Money Flow")
+
+//Momentum Label Info Logic
+if momBuy
+    momLabelColor := color.lime
+    momLabelText := string("Bullish Momentum")
+else if momSell
+    momLabelColor := color.red
+    momLabelText := string("Bearish Momentum")
+else if momNeutral
+    momLabelColor := color.blue
+    momLabelText := string("Neutral Momentum")
+    
+//RSI Label Info Logic
+if rsiBuy
+    rsiLabelColor := color.lime
+    rsiLabelText := string("Bullish RSI")
+else if rsiSell
+    rsiLabelColor := color.red
+    rsiLabelText := string("Bearish RSI")
+else if rsiNeutral
+    rsiLabelColor := color.blue
+    rsiLabelText := string("Neutral RSI")
+
+//Plot Label
+dataTable = table.new(position.top_right, columns=1, rows=3, bgcolor=#00000000)
+if tabelOn and barstate.islast
+    table.cell(table_id=dataTable, column=0, row=0, text=mfiLabelText, height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=mfiLabelColor)
+    table.cell(table_id=dataTable, column=0, row=1, text=momLabelText, height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=momLabelColor)
+    table.cell(table_id=dataTable, column=0, row=2, text=rsiLabelText, height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=rsiLabelColor)
+    
+//Plot Label
+lineTable = table.new(position.bottom_left, columns=3, rows=1, bgcolor=#00000000)
+if barstate.islast
+    table.cell(table_id=lineTable, column=0, row=0, text="MOM", height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=momColor)
+    table.cell(table_id=lineTable, column=1, row=0, text="RSI", height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=rsiColor)
+    table.cell(table_id=lineTable, column=2, row=0, text="MFI", height=0, text_color=color.white, text_halign=text.align_left, text_valign= text.align_center, bgcolor=mfiColor)

@@ -1,0 +1,9 @@
+{
+  "market_type": "futures",
+  "collection_interval": 300,
+  "interval": "1m",
+  "max_symbols": 50,
+  "data_file": "realtime_klines.csv",
+  "request_delay": 0.1,
+  "stats_interval": 600
+}

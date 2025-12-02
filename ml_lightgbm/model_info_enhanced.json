@@ -1,0 +1,42 @@
+{
+  "model_type": "LightGBM Enhanced",
+  "task": "BTC价格方向预测",
+  "features": [
+    "returns",
+    "log_returns",
+    "high_low_ratio",
+    "close_open_ratio",
+    "sma_5",
+    "sma_10",
+    "sma_20",
+    "sma_ratio_5_20",
+    "rsi_14",
+    "bb_position",
+    "volume_ratio",
+    "momentum_5",
+    "momentum_10",
+    "volatility_5",
+    "volatility_10",
+    "price_change_pct",
+    "macd_normalized",
+    "cci_20",
+    "ichimoku_bullish",
+    "cloud_bullish",
+    "breakout_signal",
+    "trend_consistency"
+  ],
+  "feature_count": 22,
+  "new_features": [
+    "macd_normalized",
+    "cci_20",
+    "ichimoku_bullish",
+    "cloud_bullish",
+    "breakout_signal",
+    "trend_consistency"
+  ],
+  "performance": {
+    "accuracy": 0.5288429476492164,
+    "auc": 0.5073313495773389
+  },
+  "timestamp": "2025-10-30T00:37:29.142936"
+}

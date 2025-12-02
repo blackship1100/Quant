@@ -1,0 +1,204 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © OldGrumpyCat
+
+//@version=4
+study(title="031.顾比均线指标", overlay=true)
+open_rule = "金死叉"
+close_rule = input(title="平仓条件", defval="价格突破短线", options=["价格突破长线", "价格突破短线", "反向金死叉", "滿足以上任一条件"])
+sleeping = input(title="开仓间隔", type=input.integer,defval=30,minval=1)
+
+color_change = input(title="均线变色", defval=true)
+color s_long = input(#42a5f5, "短周期多", type = input.color)
+color s_short = input(#ffee58, "短周期空", type = input.color)
+color l_long = input(#26a69a, "长周期多", type = input.color)
+color l_short = input(#ec407a, "长周期空", type = input.color)
+color n = input(color.gray, "无方向", type = input.color)
+
+s1=ema(close,3)
+s2=ema(close,5)
+s3=ema(close,8)
+s4=ema(close,10)
+s5=ema(close,12)
+s6=ema(close,15)
+
+l1=ema(close,30)
+l2=ema(close,35)
+l3=ema(close,40)
+l4=ema(close,45)
+l5=ema(close,50)
+l6=ema(close,60)
+
+s_top = max(s1,s2,s3,s4,s5,s6)
+s_bot = min(s1,s2,s3,s4,s5,s6)
+
+s_top_ = max(s1[1],s2[1],s3[1],s4[1],s5[1],s6[1])
+s_bot_ = min(s1[1],s2[1],s3[1],s4[1],s5[1],s6[1])
+
+l_top = max(l1,l2,l3,l4,l5,l6)
+l_bot = min(l1,l2,l3,l4,l5,l6)
+
+l_top_ = max(l1[1],l2[1],l3[1],l4[1],l5[1],l6[1])
+l_bot_ = min(l1[1],l2[1],l3[1],l4[1],l5[1],l6[1])
+
+long_x = if s_bot > l_top and s_bot[1] <= l_top[1] //金叉
+    var find_down = false
+    for i = 1 to 10
+        if s_top[i] < l_bot[i]
+            find_down := true
+	find_down
+else
+	false
+
+short_x = if s_top < l_bot and s_top_ >= l_bot_ //死叉
+	var find_up = false
+    for i = 1 to 10
+        if s_bot[i] > l_top[i]
+            find_up := true
+	find_up
+else
+	false
+
+tunnel_direction(type) => 
+    if type == "s"
+        if s1>s3 and s3>s6 and close > s6
+            "long"
+        else if s1<s3 and s3<s6 and close < s6
+            "short"
+        else
+            "none"
+    else
+        if l1>l3 and l3>l6 and close > l6
+            "long"
+        else if l1<l3 and l3<l6 and close < l6
+            "short"
+        else
+            "none"
+
+in_short_tunnel = if (close < s_top and close > s_bot)
+    true
+else
+    false
+            
+in_long_tunnel = if (close < l_top and close > l_bot)
+    true
+else
+    false
+
+short_term = tunnel_direction("s")
+long_term = tunnel_direction("l")
+
+s_color = if not color_change
+    s_long
+else
+    if short_term == "long"
+        s_long
+    else if short_term == "short"
+        s_short
+    else
+        n
+
+plot(s1,color=s_color, editable=false)
+plot(s2,color=s_color, editable=false)
+plot(s3,color=s_color, editable=false)
+plot(s4,color=s_color, editable=false)
+plot(s5,color=s_color, editable=false)
+plot(s6,color=s_color, editable=false)
+
+l_color = if not color_change
+    l_short
+else
+    if long_term == "long"
+        l_long
+    else if long_term == "short"
+        l_short
+    else
+        n
+    
+plot(l1,color=l_color, editable=false)
+plot(l2,color=l_color, editable=false)
+plot(l3,color=l_color, editable=false)
+plot(l4,color=l_color, editable=false)
+plot(l5,color=l_color, editable=false)
+plot(l6,color=l_color, editable=false)
+
+//---------------buy----------------------------
+signal_b = if open_rule == "金死叉"
+	if long_x
+		true
+else
+    false
+signal_b_close = if close_rule == "反向金死叉"
+    if short_x
+        true
+else if close_rule == "价格突破短线"
+	close < s_bot
+else if close_rule == "价格突破长线"
+	close < l_bot
+else
+	if short_x or close < s_bot or close < l_bot
+    	true
+    else
+    	false
+
+//---------------sell----------------------------
+signal_s= if open_rule == "金死叉"
+	if short_x
+		true
+else
+    false
+
+signal_s_close = if close_rule == "反向金死叉"
+    if long_x
+        true
+else if close_rule == "价格突破短线"
+	close > s_top
+else if close_rule == "价格突破长线"
+	close > l_top
+else
+	if long_x or close > s_top or close > l_top
+    	true
+    else
+    	false
+    
+O1= barssince(signal_b)
+O2= barssince(signal_s)
+O3= barssince(signal_b_close)
+O4= barssince(signal_s_close)
+
+buy_enter = if signal_b and O3<O1[1] and O1[1] >= sleeping
+    true
+else
+    false
+
+buy_close = if signal_b_close and barssince(buy_enter)<O3[1]
+    true
+else
+    false
+ 
+sell_enter = if signal_s and O4<O2[1] and O2[1] >= sleeping
+    true
+else
+    false
+
+sell_close = if signal_s_close and barssince(sell_enter)<O4[1]
+    true
+else
+    false
+    
+if buy_enter
+    label.new(bar_index, low, style = label.style_labelup, text="買多", color = #13A6A7, textcolor = color.white, textalign=text.align_left)
+if buy_close
+    label.new(bar_index, low, style = label.style_labelup, text="平多", color = #95CF68, textcolor = color.white, textalign=text.align_left)
+if sell_enter
+    label.new(bar_index, high, style = label.style_labeldown, text="買空", color = #EC6943, textcolor = color.white, textalign=text.align_left)
+if sell_close
+    label.new(bar_index, high, style = label.style_labeldown, text="平空", color = #E1CF54, textcolor = color.white, textalign=text.align_left)
+
+windowsize = 15    
+mult = 2
+ema = ema(close, windowsize)
+line_top = ema + ema(tr(true) * mult, windowsize)
+line_bot = ema - ema(tr(true) * mult, windowsize)
+
+plot(line_top, title = "ATR Top", color=color.gray, linewidth=1, style=plot.style_circles)
+plot(line_bot, title = "ATR Bot", color=color.gray, linewidth=1, style=plot.style_circles)

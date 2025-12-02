@@ -1,0 +1,60 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+
+//@version=4
+
+study(title = "030.EMA均线DPO", overlay=true)
+windowsize = input(title="周期", type=input.integer, defval=21)
+mult=input(defval=2,title="通道宽度",minval=0.1)
+show_signals = input(title="显示买卖信号", type=input.bool, defval=true)
+show_close = input(title="显示平仓信号", type=input.bool, defval=false)
+
+ema = ema(close, windowsize)
+line_top = ema + ema(tr(true) * mult, windowsize)
+line_bot = ema - ema(tr(true) * mult, windowsize)
+
+pline_top = plot(line_top, title = "ATR Top", color=color.gray, linewidth=1, style=plot.style_circles)
+pline_bot = plot(line_bot, title = "ATR Bot", color=color.gray, linewidth=1, style=plot.style_circles)
+plot(ema, color=color.white, linewidth=2)
+
+barsback = windowsize/2 + 1
+ma = sma(close, windowsize)
+dpo = close - ma[barsback]
+ma_dpo = sma(dpo, barsback)
+signal_b = if ma_dpo[1]<0 and close>ema and dpo > ma_dpo and ma_dpo>0
+    true
+else
+    false
+
+signal_b_close = if crossunder(ma_dpo,0)
+    true
+else
+    false
+
+signal_s = if ma_dpo[1]>0 and close<ema and dpo < ma_dpo and ma_dpo<0
+    true
+else
+    false
+
+signal_s_close = if crossover(ma_dpo,0)
+    true
+else
+    false
+    
+O1= barssince(signal_b)
+O2= barssince(signal_s)
+O3= barssince(signal_b_close)
+O4= barssince(signal_s_close)
+E1= barssince(signal_b[1])
+E2= barssince(signal_s[1])
+E3= barssince(signal_b_close[1])
+E4= barssince(signal_s_close[1])
+    
+if signal_b and show_signals and O3<O1[1]
+    label.new(bar_index, low, style = label.style_labelup, text="买多", color = #13A6A7, textcolor = color.white, textalign=text.align_left)
+if show_signals and signal_b_close and O1<O3[1] and show_close
+    label.new(bar_index, low, style = label.style_labelup, text="平多", color = #95CF68, textcolor = color.white, textalign=text.align_left)
+
+if signal_s and show_signals and O4<O2[1]
+    label.new(bar_index, high, style = label.style_labeldown, text="卖空", color = #EC6943, textcolor = color.white, textalign=text.align_left)
+if show_signals and signal_s_close and O2<O4[1] and show_close
+    label.new(bar_index, high, style = label.style_labeldown, text="平空", color = #E1CF54, textcolor = color.white, textalign=text.align_left)

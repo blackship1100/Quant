@@ -1,0 +1,26 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=4
+study(title="DMI动向指标", shorttitle="DMI动向指标", format=format.price, precision=4, resolution="")
+lensig = input(14, title="ADX Smoothing", minval=1)
+len = input(14, minval=1, title="DI Length")
+th = input(title="Threshold", type=input.integer, defval=20)
+bg = input(title="Background Color", defval=true)
+
+up = change(high)
+down = -change(low)
+plusDM = na(up) ? na : (up > down and up > 0 ? up : 0)
+minusDM = na(down) ? na : (down > up and down > 0 ? down : 0)
+trur = rma(tr, len)
+plus = fixnan(100 * rma(plusDM, len) / trur)
+minus = fixnan(100 * rma(minusDM, len) / trur)
+sum = plus + minus
+adx = 100 * rma(abs(plus - minus) / (sum == 0 ? 1 : sum), lensig)
+
+plot(adx, color=adx >=th ? color.white : color.gray, title="ADX", linewidth=2)
+plot(plus, color=color.blue, title="+DI")
+plot(minus, color=color.red, title="-DI")
+
+DMI_h1 = hline(th, color=color.gray)
+DMI_h0 = hline(0, color=color.gray)
+fill(DMI_h0, DMI_h1, title="No trend BG", color=color.black, transp=50)
+bgcolor(bg ? (adx >= th ? (plus > minus ? color.blue : (plus < minus ? color.red : na)) : na) : na, transp=90)
